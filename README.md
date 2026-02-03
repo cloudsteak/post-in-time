@@ -1,109 +1,299 @@
-# Template Repository
+# PostInTime by CloudMentor
 
-## Table of Contents
+> **Schedule and automatically post videos to Instagram and TikTok with descriptions, hashtags, and first comments.**
 
-- [Overview](#overview)
-- [Initialize your Python Project](#initialize-your-python-project)
-    - [Prerequisites](#prerequisites)
-    - [Initialize the Project](#initialize-the-project)
-    - [Common UV Commands](#common-uv-commands)
-- [Workflows](#workflows)
+![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+![License](https://img.shields.io/badge/license-MIT-green.svg)
 
-## Overview
+---
 
-## Initialize your Python Project
+## 📖 Overview
 
-This project uses [UV](https://docs.astral.sh/uv/) - a fast Python package installer and resolver with **Python 3.12**.
+PostInTime is a web application that allows content creators to schedule video posts to Instagram and TikTok with customizable descriptions, hashtags, and automatic first comments. Built for Kubernetes deployment with a focus on scalability and multi-tenant support.
+
+### Key Features
+
+- 🎥 **Video Upload & Scheduling** - Upload videos and schedule them for future posting
+- 📱 **Multi-Platform Support** - Instagram and TikTok integration
+- 👥 **Multi-Tenant** - Multiple users with isolated workspaces
+- 🔐 **Google OAuth Authentication** - Secure login with Google Sign-In
+- 💬 **First Comment Automation** - Automatically post a comment 5 minutes after publishing
+- ☁️ **AWS S3 Integration** - Temporary video storage to minimize infrastructure costs
+- 🚀 **Kubernetes Ready** - Designed for Civo Kubernetes deployment
+
+---
+
+## 🏗️ Architecture
+
+### Tech Stack
+
+**Backend:**
+- FastAPI (Python 3.12)
+- SQLAlchemy 2.0 (ORM)
+- PostgreSQL 15 (Database)
+- Redis (Cache & Queue)
+- Celery (Background Tasks)
+- Boto3 (AWS S3)
+
+**Frontend** _(Coming Soon)_:
+- Next.js 14+
+- NextAuth.js (Google OAuth)
+- TypeScript
+- Tailwind CSS
+
+**Infrastructure:**
+- Kubernetes (Civo)
+- Docker
+- ArgoCD (GitOps Deployment)
+- GitHub Actions (CI/CD)
+
+### Project Structure
+
+```
+post-in-time/
+├── backend/
+│   ├── src/
+│   │   ├── api/v1/routes/      # API endpoints
+│   │   ├── core/               # Config, database, security
+│   │   ├── models/             # SQLAlchemy models
+│   │   ├── schemas/            # Pydantic schemas
+│   │   ├── services/           # Business logic
+│   │   ├── tasks/              # Celery tasks
+│   │   └── main.py             # FastAPI app
+│   ├── tests/                  # Unit tests
+│   ├── Dockerfile
+│   └── .env.example
+├── frontend/                   # Next.js app (TBD)
+├── k8s/                        # Kubernetes manifests
+│   ├── backend/
+│   ├── celery/
+│   ├── redis/
+│   └── postgres/
+├── docs/                       # Documentation
+├── pyproject.toml              # Python dependencies
+└── docker-compose.yml          # Local development
+```
+
+---
+
+## 🚀 Getting Started
 
 ### Prerequisites
 
-Install UV:
+- **Python 3.10+** (3.12 recommended)
+- **UV** (Python package manager)
+- **Docker & Docker Compose**
+- **PostgreSQL 15**
+- **Redis 7**
+
+### Installation
+
+1. **Clone the repository:**
 
 ```bash
-# macOS - Homebrew (recommended)
+git clone https://github.com/cloudsteak/post-in-time.git
+cd post-in-time
+```
+
+2. **Install UV:**
+
+```bash
+# macOS - Homebrew
 brew install uv
 
-# macOS/Linux - Official installer
+# Linux/macOS - Official installer
 curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Windows
-powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 
 # Or via pip
 pip install uv
 ```
 
-### Initialize the Project
+3. **Initialize Python environment:**
 
 ```bash
-# Initialize a new Python project with UV
-uv init
-
-# Create a virtual environment with Python 3.12
+# Create virtual environment with Python 3.12
 uv venv --python 3.12
 
-# Install/sync dependencies (UV automatically uses the virtual environment)
+# Install dependencies
 uv sync
-
-# Note: You don't need to manually activate the venv!
-# UV commands automatically detect and use the .venv directory
-
-# If you still want to manually activate:
-# macOS/Linux: source .venv/bin/activate
-# Windows: .venv\Scripts\activate
 ```
 
-### Common UV Commands
+4. **Setup environment variables:**
 
 ```bash
-# Add a new dependency
-uv add <package-name>
-
-# Add a development dependency
-uv add --dev <package-name>
-
-# Update dependencies
-uv lock --upgrade
-
-# Run a command in the virtual environment
-uv run <command>
-
-# Install all dependencies
-uv sync
+cp backend/.env.example backend/.env
+# Edit backend/.env with your credentials
 ```
 
-## Workflows
+5. **Start services with Docker Compose:**
 
-Available workflows in this repository:
+```bash
+docker-compose up -d
+```
 
-### 1. New Release - Manual
+6. **Access the application:**
 
-- **File:** [.github/workflows/create-release.yml](.github/workflows/create-release.yml)
-- **Trigger:** Manual (workflow_dispatch)
-- **Description:** Creates a new release with semantic versioning
-- **Options:**
-  - **patch** - Bug fixes and minor changes (e.g., 1.0.0 → 1.0.1)
-  - **minor** - New features, backward compatible (e.g., 1.0.0 → 1.1.0)
-  - **major** - Breaking changes (e.g., 1.0.0 → 2.0.0)
-- **Uses:** `cloudsteak/cm-workflows/.github/workflows/new-release.yml@1.3.0`
+- **Backend API:** http://localhost:8000
+- **API Docs:** http://localhost:8000/docs
+- **Health Check:** http://localhost:8000/health
 
-### 2. Production Build & Push - Manual
+---
 
-- **File:** [.github/workflows/prod-build.yml](.github/workflows/prod-build.yml)
-- **Trigger:** Manual (workflow_dispatch)
-- **Description:** Manually triggers a production build and pushes the Docker image
-- **Image Name:** Uses the repository name as the image name
-- **Uses:** `cloudsteak/cm-workflows/.github/workflows/production-build-push.yml@1.3.0`
+## 🐳 Docker Deployment
 
-### 3. Staging Build & Push - Automatic
+### Build Backend Image
 
-- **File:** [.github/workflows/staging-build.yml](.github/workflows/staging-build.yml)
-- **Trigger:** Automatic on push to `main` branch
-- **Monitored Files:**
-  - `Dockerfile`
-  - `pyproject.toml`
-  - `poetry.lock`
-  - `.github/workflows/staging-build.yml`
-- **Description:** Automatically builds and pushes staging Docker images when monitored files are updated
-- **Image Name:** Uses the repository name as the image name
-- **Uses:** `cloudsteak/cm-workflows/.github/workflows/staging-build-push.yml@1.3.0`
+```bash
+docker build -t postintime-backend:latest -f backend/Dockerfile .
+```
+
+### Run Full Stack
+
+```bash
+docker-compose up -d
+```
+
+### Services
+
+- **Backend API:** `http://localhost:8000`
+- **PostgreSQL:** `localhost:5432`
+- **Redis:** `localhost:6379`
+- **Celery Worker:** Background tasks
+- **Celery Beat:** Task scheduler
+
+---
+
+## 🔧 Development
+
+### Database Migrations
+
+```bash
+# Create migration
+uv run alembic revision --autogenerate -m "Description"
+
+# Apply migration
+uv run alembic upgrade head
+```
+
+### Running Tests
+
+```bash
+uv run pytest backend/tests/
+```
+
+### Code Formatting
+
+```bash
+uv run black backend/src
+uv run ruff backend/src
+```
+
+---
+
+## 🌐 API Endpoints
+
+### Health & Status
+
+- `GET /` - Root endpoint
+- `GET /health` - Health check (for Kubernetes)
+
+### Authentication _(Coming Soon)_
+
+- `POST /api/v1/auth/google` - Google OAuth login
+- `POST /api/v1/auth/refresh` - Refresh access token
+- `POST /api/v1/auth/logout` - Logout
+
+### Social Accounts _(Coming Soon)_
+
+- `POST /api/v1/social/instagram/connect` - Connect Instagram account
+- `POST /api/v1/social/tiktok/connect` - Connect TikTok account
+- `GET /api/v1/social/accounts` - List connected accounts
+
+### Scheduled Posts _(Coming Soon)_
+
+- `POST /api/v1/posts` - Create scheduled post
+- `GET /api/v1/posts` - List scheduled posts
+- `GET /api/v1/posts/{id}` - Get post details
+- `PUT /api/v1/posts/{id}` - Update scheduled post
+- `DELETE /api/v1/posts/{id}` - Delete scheduled post
+
+---
+
+## 📦 Database Schema
+
+### Tables
+
+- **users** - User accounts (Google OAuth)
+- **social_accounts** - Connected Instagram/TikTok accounts
+- **scheduled_posts** - Video posts with scheduling info
+- **post_logs** - Action history for posts
+
+---
+
+## 🔐 Environment Variables
+
+See `backend/.env.example` for required environment variables:
+
+- **Database:** `DATABASE_URL`
+- **Redis:** `REDIS_URL`
+- **AWS S3:** `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET`
+- **Google OAuth:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+- **Instagram API:** `INSTAGRAM_CLIENT_ID`, `INSTAGRAM_CLIENT_SECRET`
+- **TikTok API:** `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`
+
+---
+
+## 🚀 Deployment
+
+### Kubernetes (Civo)
+
+_Deployment manifests and Helm charts will be in a separate repository._
+
+**Deployment components:**
+- Backend API (2 pods)
+- Celery Worker (2 pods)
+- Celery Beat (1 pod)
+- PostgreSQL (StatefulSet)
+- Redis (StatefulSet)
+
+---
+
+## 🗺️ Roadmap
+
+### MVP (Phase 1)
+- [x] Project structure & setup
+- [x] Backend skeleton (FastAPI, models, database)
+- [x] Docker configuration
+- [ ] Google OAuth authentication
+- [ ] Instagram API integration
+- [ ] TikTok API integration
+- [ ] Video upload to S3
+- [ ] Post scheduling
+- [ ] First comment automation
+- [ ] Frontend (Next.js)
+
+### Phase 2
+- [ ] MFA support
+- [ ] Analytics dashboard
+- [ ] Batch upload
+- [ ] Template management
+- [ ] Retry mechanism for failed posts
+
+---
+
+## 📝 License
+
+MIT License - see [LICENSE](LICENSE) for details.
+
+---
+
+## 👥 Credits
+
+**Created by [CloudMentor](https://cloudmentor.com)**
+
+---
+
+## 📧 Support
+
+For questions and support, please open an issue on GitHub.
